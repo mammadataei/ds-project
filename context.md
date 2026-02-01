@@ -1,4 +1,4 @@
-# Project 2 — Implement a Fault-Tolerant Distributed Service with gRPC
+# Project — Implement a Fault-Tolerant Distributed Service with gRPC
 
 ## General Objective
 
