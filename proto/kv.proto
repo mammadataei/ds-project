@@ -1,0 +1,91 @@
+syntax = "proto3";
+
+package kv.v1;
+
+option go_package = "github.com/example/kv-store/proto/kv/v1;kvv1";
+
+// KVService provides a distributed key-value store with strong consistency
+service KVService {
+  // Put writes a key-value pair to the store
+  // Unary RPC for simple request-response operations
+  rpc Put(PutRequest) returns (PutResponse);
+
+  // Get retrieves a value by key from the store
+  // Unary RPC for simple request-response operations
+  rpc Get(GetRequest) returns (GetResponse);
+
+  // Watch subscribes to changes for keys matching a prefix pattern
+  // Server streaming RPC for real-time change notifications
+  rpc Watch(WatchRequest) returns (stream WatchEvent);
+}
+
+// PutRequest represents a write operation for a key-value pair
+message PutRequest {
+  // The key to store (required)
+  string key = 1;
+
+  // The value to store (required)
+  bytes value = 2;
+
+  // Client-generated ID for idempotency (optional)
+  // If provided, duplicate requests with the same ID will not re-execute
+  string request_id = 3;
+}
+
+// PutResponse represents the result of a Put operation
+message PutResponse {
+  // Indicates whether the operation succeeded
+  bool ok = 1;
+
+  // Node ID that handled the write (useful for debugging)
+  string leader = 2;
+}
+
+// GetRequest represents a read operation for a key
+message GetRequest {
+  // The key to retrieve (required)
+  string key = 1;
+}
+
+// GetResponse represents the result of a Get operation
+message GetResponse {
+  // The retrieved value (empty if key not found)
+  bytes value = 1;
+
+  // Indicates whether the key exists in the store
+  bool found = 2;
+}
+
+// WatchRequest represents a subscription to key changes
+message WatchRequest {
+  // Prefix pattern to watch (empty string = all keys)
+  // Example: "user/" watches all keys starting with "user/"
+  string key_prefix = 1;
+}
+
+// WatchEvent represents a change notification streamed to clients
+message WatchEvent {
+  // The key that changed
+  string key = 1;
+
+  // The new value (empty for DELETE events)
+  bytes value = 2;
+
+  // Unix timestamp (nanoseconds) of when the change occurred
+  int64 timestamp = 3;
+
+  // Type of change event
+  EventType event_type = 4;
+}
+
+// EventType indicates the kind of change that occurred
+enum EventType {
+  // Unspecified event type
+  EVENT_TYPE_UNSPECIFIED = 0;
+
+  // Key was created or updated
+  EVENT_TYPE_PUT = 1;
+
+  // Key was deleted
+  EVENT_TYPE_DELETE = 2;
+}
