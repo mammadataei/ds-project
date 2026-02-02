@@ -2,7 +2,7 @@ syntax = "proto3";
 
 package kv.v1;
 
-option go_package = "github.com/example/kv-store/proto/kv/v1;kvv1";
+option go_package = "github.com/ds-project/pkg/api;kvpb";
 
 // KVService provides a distributed key-value store with strong consistency
 service KVService {
