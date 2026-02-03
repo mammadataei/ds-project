@@ -37,6 +37,11 @@ test:
 	@echo "Running tests..."
 	go test -v ./...
 
+# Run integration tests
+test-integration:
+	@echo "Running integration tests..."
+	./test_integration.sh
+
 # Run go vet
 vet:
 	@echo "Running go vet..."
@@ -51,6 +56,19 @@ fmt:
 run: build
 	@echo "Starting server..."
 	./bin/server
+
+# Run the server in single-node mode for development
+run-single: build
+	@echo "Starting server in single-node mode..."
+	./bin/server -node-id node-1 -data-dir ./data/node-1 -bootstrap
+
+# Run a 3-node cluster locally
+run-cluster: build
+	@echo "Starting 3-node cluster..."
+	./bin/server -node-id node-1 -grpc-addr :50051 -raft-addr :51051 -data-dir ./data/node-1 -bootstrap &
+	./bin/server -node-id node-2 -grpc-addr :50052 -raft-addr :51052 -data-dir ./data/node-2 -peers "127.0.0.1:51051" &
+	./bin/server -node-id node-3 -grpc-addr :50053 -raft-addr :51053 -data-dir ./data/node-3 -peers "127.0.0.1:51051" &
+	@echo "Cluster started. Use 'pkill server' to stop all nodes."
 
 # Install dependencies
 deps:
