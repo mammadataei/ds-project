@@ -26,7 +26,8 @@ This project implements a distributed key-value store service with the following
 │   ├── resilience/     # Retry, circuit breaker patterns
 │   └── storage/        # Raft FSM, storage, and snapshotting
 ├── pkg/
-│   └── api/            # Generated protobuf code
+│   ├── api/            # Generated protobuf code
+│   └── client/         # Resilient client SDK
 ├── proto/
 │   └── kv.proto        # Protocol Buffer definitions
 ├── bin/                # Compiled binaries
@@ -248,7 +249,14 @@ readinessProbe:
   - [x] Health checks with Raft awareness
   - [x] Client resilience (retry, idempotency)
   - [x] Graceful shutdown
-- [ ] Phase 5: Fault Tolerance enhancements
+- [x] **Phase 5: Fault Tolerance enhancements** ✓
+  - [x] Client-side resilience with circuit breaker
+  - [x] Resilient client SDK in pkg/client/
+  - [x] Leader election and failover (< 30s RTO)
+  - [x] State recovery via snapshots
+  - [x] Graceful shutdown with request draining
+  - [x] Data durability with fsync
+  - [x] CAP theorem compliance documentation
 - [ ] Phase 6: Testing & Fault Injection
 - [ ] Phase 7: Observability & Monitoring
 - [ ] Phase 8: Kubernetes Deployment
